@@ -141,7 +141,7 @@ public class NumberTriangle {
         // are more convenient to work with when reading the file contents.
         InputStream inputStream = NumberTriangle.class.getClassLoader().getResourceAsStream(fname);
         BufferedReader br = new BufferedReader(new InputStreamReader(inputStream));
-
+        int e;
 
         ArrayList<NumberTriangle> past_t = new ArrayList<>();
         NumberTriangle curr_t;
