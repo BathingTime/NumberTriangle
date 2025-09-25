@@ -1,4 +1,5 @@
 import java.io.*;
+import java.util.ArrayList;
 
 /**
  * This is the provided NumberTriangle class to be used in this coding task.
@@ -64,8 +65,30 @@ public class NumberTriangle {
      */
     public void maxSumPath() {
         // for fun [not for credit]:
-    }
+        if (this.left != null) {
+            this.left.maxSumPath();
 
+            int left_max = this.left.getRoot();
+
+            if (left_max > this.root) {
+                this.root = left_max;
+            }
+
+            this.setLeft(null);
+        }
+
+        if (this.right != null) {
+            this.right.maxSumPath();
+
+            int right_max = this.right.getRoot();
+
+            if (right_max > this.root) {
+                this.root = right_max;
+            }
+        }
+
+        this.setRight(null);
+    }
 
     public boolean isLeaf() {
         return right == null && left == null;
@@ -88,8 +111,18 @@ public class NumberTriangle {
      *
      */
     public int retrieve(String path) {
-        // TODO implement this method
-        return -1;
+        NumberTriangle curr = this;
+
+        for (int pos = 0; pos != path.length(); pos++) {
+            if (path.charAt(pos) == 'l') {
+                curr = curr.left;
+            }
+
+            else {
+                curr = curr.right;
+            }
+        }
+        return curr.getRoot();
     }
 
     /** Read in the NumberTriangle structure from a file.
@@ -110,7 +143,10 @@ public class NumberTriangle {
         BufferedReader br = new BufferedReader(new InputStreamReader(inputStream));
 
 
-        // TODO define any variables that you want to use to store things
+        ArrayList<NumberTriangle> past_t = new ArrayList<>();
+        NumberTriangle curr_t;
+        NumberTriangle new_t;
+        int pos_splitted = 1;
 
         // will need to return the top of the NumberTriangle,
         // so might want a variable for that.
@@ -122,7 +158,43 @@ public class NumberTriangle {
             // remove when done; this line is included so running starter code prints the contents of the file
             System.out.println(line);
 
-            // TODO process the line
+            String[] splitted = line.split(" ");
+
+            if (past_t.isEmpty()) {
+                top = new NumberTriangle(Integer.parseInt(splitted[0]));
+
+                past_t.add(top);
+            }
+
+            else {
+                curr_t = past_t.get(0);
+
+                new_t = new NumberTriangle(Integer.parseInt(splitted[0]));
+                curr_t.setLeft(new_t);
+                past_t.add(new_t);
+
+                new_t = new NumberTriangle(Integer.parseInt(splitted[1]));
+                curr_t.setRight(new_t);
+                past_t.add(new_t);
+
+                past_t.remove(0);
+
+                for (int i = 0; i != past_t.size() - 2; i++) {
+                    curr_t = past_t.get(0);
+
+                    curr_t.setLeft(new_t);
+
+                    pos_splitted++;
+
+                    new_t = new NumberTriangle(Integer.parseInt(splitted[pos_splitted]));
+                    curr_t.setRight(new_t);
+                    past_t.add(new_t);
+
+                    past_t.remove(0);
+                }
+
+                pos_splitted = 1;
+            }
 
             //read the next line
             line = br.readLine();
